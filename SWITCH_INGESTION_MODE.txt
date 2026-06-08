@@ -1,0 +1,43 @@
+# INSTRUCTION: SWITCHING BETWEEN SINGLE-PASS AND BATCH INGESTION
+
+The Amaya Graph RAG system supports two modes of ingestion. Use this guide to switch between them depending on your document size and system RAM.
+
+---
+
+## 1. MODE: SINGLE-PASS (Current Default)
+*Best for: Documents under 100 pages OR systems with high RAM (32GB+).*
+
+### How to use:
+Ensure the following imports are present in `app.py` and `main.py`:
+
+```python
+from ingestion import build_graph_from_pdf
+import config
+```
+
+---
+
+## 2. MODE: BATCH-PROCESSING (Robust Mode)
+*Best for: Documents 200+ pages long OR systems with lower RAM (8GB-16GB).*
+*Note: This mode processes pages in sets of 15 to prevent memory overflow (std::bad_alloc).*
+
+### How to switch:
+Modify the top of `app.py` and `main.py` as follows:
+
+```python
+# Replace 'from ingestion import build_graph_from_pdf' with:
+from ingestion_batch import build_graph_from_pdf_batch as build_graph_from_pdf
+
+# Replace 'import config' with:
+import config_batch as config
+```
+
+---
+
+## 🔍 Why Switch?
+- **Single-Pass** is faster because it loads the entire PDF structure once. However, for massive files (like 254-page documents), Docling might exceed your RAM capacity.
+- **Batch-Processing** is slower but "Safe." It processes page 1-15, clears memory, processes 16-30, and so on.
+
+## ⚙️ Configuration
+- To change timeouts or models for Single-Pass: Edit `config.py`.
+- To change batch size or settings for Batch Mode: Edit `config_batch.py`.
